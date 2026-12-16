@@ -38,18 +38,18 @@ export function Contact({ t }: { t: Dictionary }) {
                 <Copy className="size-3.5" />
                 {links.email}
               </CopyButton>
-              <ButtonLink href={links.github} variant="secondary" external icon="external">
+              <ButtonLink href={links.github} variant="secondary" external icon="external" opensNewTabLabel={t.ui.opensNewTab}>
                 <GitHub className="size-4" />
                 GitHub
               </ButtonLink>
               {links.linkedin ? (
-                <ButtonLink href={links.linkedin} variant="secondary" external icon="external">
+                <ButtonLink href={links.linkedin} variant="secondary" external icon="external" opensNewTabLabel={t.ui.opensNewTab}>
                   <LinkedIn className="size-4" />
                   LinkedIn
                 </ButtonLink>
               ) : null}
               {c.resumeHref ? (
-                <ButtonLink href={c.resumeHref} variant="secondary" external icon="external">
+                <ButtonLink href={c.resumeHref} variant="secondary" external icon="external" opensNewTabLabel={t.ui.opensNewTab}>
                   <FileText className="size-4" />
                   {c.resume}
                 </ButtonLink>

@@ -230,7 +230,7 @@ export function FeaturedAgent({ t }: { t: Dictionary }) {
             >
               <dt className="mt-2 text-xs leading-snug text-muted">{m.label}</dt>
               <dd className="text-3xl font-semibold tracking-[-0.03em] text-fg sm:text-4xl">
-                <CountUp value={m.value} suffix={m.suffix} />
+                <CountUp value={m.value} suffix={m.suffix} locale={t.meta.ogLocale.replace("_", "-")} />
               </dd>
             </RevealItem>
           ))}

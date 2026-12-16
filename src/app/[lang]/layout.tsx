@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
     title: t.meta.title,
     description: t.meta.description,
     authors: [{ name: t.site.name, url: siteUrl }],
-    keywords: ["Software Engineering", "Enterprise AI", "Text-to-SQL", "RAG", "LightGBM", ".NET", "Tampico"],
+    keywords: ["Full-Stack Engineering", "Cloud Security", "Systems Engineering", "CI/CD", "GitHub Actions", ".NET", "Microsoft 365", "Entra ID", "SQL Server", "TypeScript", "Python"],
     alternates: {
       canonical: localePath(lang),
       languages: {
@@ -52,11 +52,19 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
       locale: t.meta.ogLocale,
       siteName: t.site.name,
     },
+    twitter: {
+      card: "summary_large_image",
+      title: t.meta.title,
+      description: t.meta.description,
+    },
   };
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0a0f1a",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0f1a" },
+  ],
   colorScheme: "dark light",
 };
 

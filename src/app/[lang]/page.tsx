@@ -24,9 +24,15 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       >
         {t.ui.skipToContent}
       </a>
-      <SiteHeader lang={lang} name={t.site.name} nav={t.nav} ui={t.ui} />
+      <SiteHeader lang={lang} name={t.site.name} nav={t.nav} ui={t.ui} resumeHref={t.contact.resumeHref} />
       <main id="main">
-        <Hero hero={t.hero} figure={t.figure} name={t.site.name} />
+        <Hero
+          hero={t.hero}
+          figure={t.figure}
+          name={t.site.name}
+          resumeHref={t.contact.resumeHref}
+          opensNewTab={t.ui.opensNewTab}
+        />
         <Abstract t={t} />
         <Work t={t} />
         <Experience t={t} />

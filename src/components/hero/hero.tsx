@@ -5,15 +5,23 @@ import type { Dictionary } from "@/content";
 import { links } from "@/content/shared";
 import { rich } from "@/lib/rich";
 import { ButtonLink, Container } from "../ui/primitives";
-import { GitHub } from "../ui/icons";
+import { FileText, GitHub } from "../ui/icons";
 import { SchemaFigure } from "./schema-figure";
 
 // Entrance timing for CSS-driven animations (see .enter-* in globals.css).
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
-type Props = { hero: Dictionary["hero"]; figure: Dictionary["figure"]; name: string };
+const quickStack = ["CI/CD · GitHub Actions", "C# · .NET", "Microsoft 365 · Entra ID", "Azure", "SQL Server", "TypeScript", "Python"];
 
-export function Hero({ hero, figure, name }: Props) {
+type Props = {
+  hero: Dictionary["hero"];
+  figure: Dictionary["figure"];
+  name: string;
+  resumeHref?: string | null;
+  opensNewTab?: string;
+};
+
+export function Hero({ hero, figure, name, resumeHref, opensNewTab }: Props) {
   const words = name.split(" ");
   const onMove = (e: PointerEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -79,9 +87,26 @@ export function Hero({ hero, figure, name }: Props) {
             {hero.intro}
           </p>
 
+          <div style={d(550)} className="enter-rise mt-5 flex max-w-xl flex-wrap items-center gap-1.5">
+            {quickStack.map((tech) => (
+              <span
+                key={tech}
+                className="rounded-md border border-line bg-surface/70 px-2 py-0.5 font-mono text-[11px] text-subtle"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+
           <div style={d(600)} className="enter-rise mt-9 flex flex-wrap items-center gap-3">
             <ButtonLink href="#work">{hero.ctaPrimary}</ButtonLink>
-            <ButtonLink href={links.github} variant="secondary" external icon="none">
+            {resumeHref ? (
+              <ButtonLink href={resumeHref} variant="secondary" external icon="external" opensNewTabLabel={opensNewTab}>
+                <FileText className="size-4 text-accent" />
+                {hero.ctaResume}
+              </ButtonLink>
+            ) : null}
+            <ButtonLink href={links.github} variant="secondary" external icon="none" opensNewTabLabel={opensNewTab}>
               <GitHub className="size-4" />
               GitHub
             </ButtonLink>

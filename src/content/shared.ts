@@ -6,7 +6,7 @@ export const links = {
   github: "https://github.com/rsolbes",
   // Set to null to hide its button. The résumé path is per language (en.ts / es.ts).
   linkedin: "https://www.linkedin.com/in/rsolbes/" as string | null,
-  thesisRepo: "https://github.com/rsolbes/presupuesto-nlq-mx",
+  budgetRepo: "https://github.com/rsolbes/presupuesto-nlq-mx",
   financeCoachRepo: "https://github.com/rsolbes/finance-coach",
   osSimulatorsRepo: "https://github.com/rsolbes/Producto_Integrador_SO",
   posRepo: "https://github.com/rsolbes/proyecto_pos",
@@ -16,7 +16,7 @@ export const links = {
 };
 
 // Public verification pages behind LinkedIn's "Show credential" buttons.
-// Left off on purpose (IT-support track, not the SWE / Enterprise AI market):
+// Left off on purpose (IT-support track, not the full-stack / cloud security track):
 // Cisco CCST Cybersecurity, Networking and IT Support; Certiport Network
 // Security Support Technician and IT Specialist: Device Configuration.
 export const credentialUrls = {
@@ -27,10 +27,10 @@ export const credentialUrls = {
 };
 
 // Finance Coach stack, shown in its featured section.
-export const financeCoachStack = ["TypeScript", "Next.js 16", "React 19", "Claude API", "Zod", "Turso · libSQL", "Tailwind CSS"];
+export const financeCoachStack = ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "Zod", "libSQL (Turso)", "Vitest"];
 
-// Thesis figures, from the thesis repository's own logs.
-export const thesisStack = ["Python 3.14", "PostgreSQL", "psycopg 3", "sqlglot", "YAML", "LLM APIs"];
+// Public Budget Query Engine figures, from the repository's own logs.
+export const budgetStack = ["Python 3.14", "PostgreSQL", "psycopg 3", "sqlglot", "YAML", "LLM APIs"];
 
 export const sourceFormats = [
   { year: "2020", format: "xlsx" },
@@ -61,7 +61,7 @@ export const evalCounts = [
   { now: 32, share: 52, target: 15 },
 ] as const;
 
-// The twelve conformed dimensions of the thesis warehouse, with row counts
+// The twelve conformed dimensions of the budget warehouse, with row counts
 // from docs/bitacora_carga.md. Order places long names where they fit.
 export const schemaDimensions = [
   { name: "programa_presupuestario", rows: 901 },

@@ -98,7 +98,7 @@ export function SchemaFigure({ figure }: { figure: Dictionary["figure"] }) {
             schema <span className="text-fg-soft">presupuesto</span>
           </span>
           <span className="flex items-center gap-2">
-            <span className="size-1.5 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
+            <span aria-hidden className="size-1.5 rounded-full bg-accent shadow-[0_0_10px_var(--accent)]" />
             {figure.status}
           </span>
         </div>
@@ -203,6 +203,13 @@ export function SchemaFigure({ figure }: { figure: Dictionary["figure"] }) {
                   onPointerEnter={() => setActive(i)}
                   onFocus={() => setActive(i)}
                   onBlur={() => setActive(null)}
+                  onClick={() => setActive((cur) => (cur === i ? null : i))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setActive((cur) => (cur === i ? null : i));
+                    }
+                  }}
                   tabIndex={0}
                   role="button"
                   aria-label={`dim_${n.name}: ${n.rows.toLocaleString("en-US")} ${figure.rows}. ${figure.notes[n.name]}`}

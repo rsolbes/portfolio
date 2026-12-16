@@ -53,7 +53,7 @@ function Lane({ label, stages, labels }: { label: string; stages: StageData[]; l
 }
 
 export function PipelineDiagram({ t }: { t: Dictionary }) {
-  const p = t.thesis.pipeline;
+  const p = t.budget.pipeline;
   const labels = t.ui.status;
   return (
     <figure className="rounded-2xl border border-line bg-bg/50 p-4 sm:p-6">

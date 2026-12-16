@@ -46,17 +46,19 @@ export function CountUp({
   value,
   suffix = "",
   duration = 1.8,
+  locale = "en-US",
   className,
 }: {
   value: number;
   suffix?: string;
   duration?: number;
+  locale?: string;
   className?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
   const reduce = useReducedMotion();
-  const format = (n: number) => Math.round(n).toLocaleString("en-US") + suffix;
+  const format = (n: number) => Math.round(n).toLocaleString(locale) + suffix;
 
   // Automated readers rarely scroll: they keep the server-rendered final value.
   useEffect(() => {

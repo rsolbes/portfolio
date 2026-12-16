@@ -7,13 +7,14 @@ import type { Dictionary } from "@/content";
 import { localePath, type Locale } from "@/i18n/config";
 import { cn } from "@/lib/cn";
 import { ThemeToggle } from "./theme-toggle";
-import { GitHub } from "./ui/icons";
+import { FileText, GitHub } from "./ui/icons";
 
 type Props = {
   lang: Locale;
   name: string;
   nav: Dictionary["nav"];
   ui: Dictionary["ui"];
+  resumeHref?: string | null;
 };
 
 /** Switches to the other language, keeping the reader at the same section. */
@@ -40,7 +41,7 @@ function LanguageToggle({ lang, label, aria }: { lang: Locale; label: string; ar
   );
 }
 
-export function SiteHeader({ lang, name, nav, ui }: Props) {
+export function SiteHeader({ lang, name, nav, ui, resumeHref }: Props) {
   const [active, setActive] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const { scrollYProgress } = useScroll();
@@ -85,7 +86,7 @@ export function SiteHeader({ lang, name, nav, ui }: Props) {
         <nav
           aria-label={ui.primaryNav}
           className={cn(
-            "flex items-center justify-between gap-2 rounded-full border py-1.5 pr-1.5 pl-2 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-700 ease-soft",
+            "flex items-center justify-between gap-1 sm:gap-2 rounded-full border py-1.5 pr-1.5 pl-2 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-700 ease-soft",
             scrolled
               ? "border-line bg-bg/70 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.25)] backdrop-blur-xl"
               : "border-transparent bg-transparent",
@@ -109,7 +110,7 @@ export function SiteHeader({ lang, name, nav, ui }: Props) {
                   href={`#${item.id}`}
                   aria-current={active === item.id ? "true" : undefined}
                   className={cn(
-                    "relative block rounded-full px-2.5 py-1.5 text-[13px] transition-colors duration-500 sm:px-3.5 sm:text-sm",
+                    "relative block rounded-full px-2 py-1 text-xs transition-colors duration-500 sm:px-3.5 sm:py-1.5 sm:text-sm",
                     active === item.id ? "text-fg" : "text-muted hover:text-fg",
                   )}
                 >
@@ -127,6 +128,19 @@ export function SiteHeader({ lang, name, nav, ui }: Props) {
           </ul>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            {resumeHref ? (
+              <a
+                href={resumeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${ui.cvAria} (${ui.opensNewTab})`}
+                title={ui.cvAria}
+                className="lift-sm inline-flex items-center gap-1 rounded-full border border-line-strong bg-surface/90 px-2.5 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-fg transition-colors hover:border-accent hover:text-accent"
+              >
+                <FileText className="size-3 text-accent" />
+                <span>{ui.cvLabel}</span>
+              </a>
+            ) : null}
             <a
               href={links.github}
               target="_blank"

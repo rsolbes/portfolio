@@ -30,7 +30,7 @@ const dimensionNotes: Record<DimensionName, string> = {
 
 const dataRoute: Stage[] = [
   { title: "Contexto semántico", detail: "Vistas descriptivas + documentación de clasificaciones v1", status: "built" },
-  { title: "Validación del SQL", detail: "Un solo SELECT; rechaza SET y set_config()", status: "planned" },
+  { title: "Validación del SQL (sqlglot)", detail: "Un solo SELECT; rechaza SET y set_config()", status: "in-progress" },
   { title: "Ejecución de solo lectura", detail: "Rol consulta_nlq, límite de 15 s", status: "built" },
   { title: "Tabla + SQL ejecutado", detail: "La consulta siempre a la vista", status: "planned" },
 ];
@@ -49,23 +49,48 @@ const foundation: Stage[] = [
 
 const caseStudies: CaseStudy[] = [
   {
-    slug: "churn",
-    title: "Predicción de abandono de clientes",
-    kicker: "ML aplicado · En producción",
+    slug: "internal-app-security",
+    title: "Seguridad en aplicaciones internas creadas por personal",
+    kicker: "Seguridad de apps · Empresa",
     period: "2026",
     visibility: "private",
-    privateNote: "Trabajo en empresa · Unitam",
+    privateNote: "Unitam",
     summary:
-      "Ordena a 136 mil clientes empresariales de una cadena con unas 100 sucursales según su probabilidad de dejar de comprar, con una puntuación mensual dentro del ERP en .NET de la empresa.",
+      "Gobernanza, auditorías estáticas de seguridad en más de 15 herramientas y una ruta repetible de remediación en .NET y SQL Server para un programa interno (~30 colaboradores no técnicos en 9 a 10 áreas; 37 apps en vivo que liberan 1,420+ horas manuales al mes).",
+    problem:
+      "Alrededor de 30 colaboradores no técnicos usan Claude Team para crear herramientas internas; el registro auditado por Finanzas de 37 aplicaciones activas en 9 departamentos contabiliza 1,423.5 horas manuales liberadas al mes (unas 7 FTEs a 208 horas/mes) para otras tareas. Mis auditorías estáticas de más de 15 prototipos desarrollados fuera de TI detectaron exposiciones críticas: llaves maestras de Azure Blob Storage y tokens SAS de escritura multianuales en HTML del cliente, datos personales y conjuntos comerciales completos en descargas del navegador (hasta 3,485 registros de personal y un dataset comercial de 24 MB), validaciones de contraseña solo en JavaScript, despliegues públicos sin control y libros compartidos de Excel con credenciales de administrador de SQL apuntando a vistas de millones de filas.",
+    architecture: [
+      "Gobernanza y capacitación: diseñé e imparto talleres internos de seguridad para ~30 creadores sobre clasificación de datos en tres niveles, reglas de anonimización de datos personales bajo la LFPDPPP y una revisión previa de riesgo de TI antes de publicar.",
+      "Auditorías estáticas de seguridad: reviso herramientas en HTML/JS y hojas de cálculo (15+ revisadas) sin ejecutar archivos no confiables, documentando exposiciones de credenciales, datos personales y endpoints para su remediación.",
+      "Plantilla repetible de remediación en .NET: migro los prototipos a autenticación del lado del servidor (contraseñas con hash, roles forzados en servidor y bitácoras de acceso), esquemas aislados por aplicación en SQL Server (nada en dbo) y rutas basadas en procedimientos almacenados detrás de una API interna para que las apps web nunca toquen SQL directamente.",
+    ],
+    deployment:
+      "Cada aplicación migrada se concilia contra las cifras del área responsable antes de retirar las copias externas, pasa por pipelines CI en GitHub Actions y se publica con scripts de PowerShell para IIS que validan una ruta de salud HTTP 200. Dos aplicaciones migradas están en operación diaria continua (36 usuarios activos de oficina central y supervisión, más de 630 inicios de sesión autenticados al mes y 162 solicitudes procesadas con 283 adjuntos en 4 razones sociales desde octubre), mientras otras cinco están en pruebas o en espera de rutas en la API interna.",
+    stack: ["C# · .NET", "SQL Server", "T-SQL", "GitHub Actions", "PowerShell · IIS", "Azure Storage"],
+    facts: [
+      { value: "15+", label: "herramientas auditadas" },
+      { value: "630+", label: "accesos/mes (2 apps)" },
+      { value: "1,420+", label: "hrs/mes liberadas (37 apps)" },
+    ],
+  },
+  {
+    slug: "churn",
+    title: "Predicción de abandono de clientes",
+    kicker: "Ingeniería de datos · Empresa",
+    period: "2026",
+    visibility: "private",
+    privateNote: "Unitam",
+    summary:
+      "Ordena a 136 mil clientes empresariales de una cadena con 111 sucursales según su probabilidad de dejar de comprar. Un proceso mensual por lotes guarda las puntuaciones en SQL Server para una pantalla de reporte dentro del ERP en .NET.",
     problem:
       "Los clientes en riesgo se detectaban con una heurística de recencia: una regla simple basada en cuándo compraron por última vez. El negocio necesitaba una lista priorizada sobre la cual actuar, construida a partir de siete años de historial de facturación, con un porcentaje de riesgo que significara lo que dice: un riesgo de 30% debería significar que unos 3 de cada 10 de esos clientes dejan de comprar.",
     architecture: [
       "385 mil cortes cliente-mes a partir de siete años de facturas: 136 mil clientes, 855 mil tickets, 104 sucursales y una tasa base de 30.5%.",
-      "Comparé una GRU sobre secuencias mensuales crudas contra LightGBM con variables RFM (recencia, frecuencia y valor monetario). Elegí LightGBM: la ventaja de la GRU en PR-AUC era marginal, y LightGBM estaba mejor calibrado y era mucho más barato de servir.",
-      "Evaluación sin fuga de información: particiones temporales de entrenamiento, validación y prueba, recencia calculada hacia adelante y una sola función de variables compartida entre entrenamiento y puntuación, para evitar desfases entre ambos.",
+      "Comparé una GRU sobre secuencias mensuales crudas contra LightGBM con variables RFM (recencia, frecuencia y valor monetario). Elegí LightGBM: la ventaja de la GRU en PR-AUC era ligera, mientras LightGBM estaba mejor calibrado y era más barato de servir.",
+      "Evaluación sin fuga de información: particiones temporales de entrenamiento, validación y prueba, recencia calculada hacia adelante y un mismo módulo de variables compartido entre entrenamiento y puntuación, para evitar desfases.",
     ],
     deployment:
-      "La puntuación mensual por lotes se guarda en SQL Server y el ranking aparece en el módulo de reportes del ERP. El PR-AUC subió de 0.567 (la heurística de recencia) a 0.617, así que el orden es mejor. El Brier score, que mide qué tan exactas son las probabilidades, bajó de 0.260 a 0.167, así que el porcentaje de riesgo mostrado es confiable y no solo sirve para ordenar.",
+      "Un modelo LightGBM puntúa mensualmente a los clientes empresariales en un lote que escribe en SQL Server, y una pantalla de reportes del ERP consulta esa tabla. El PR-AUC subió de 0.567 (la heurística de recencia) a 0.617, y el Brier score bajó de 0.260 a 0.167, de modo que los porcentajes de riesgo están calibrados.",
     stack: ["Python", "LightGBM", "PyTorch", "pandas", "SQL Server", "C# · .NET"],
     facts: [
       { value: "0.617", label: "PR-AUC (antes 0.567)" },
@@ -151,50 +176,61 @@ const timeline: TimelineEntry[] = [
   {
     period: "jul 2026 – actual",
     current: true,
-    title: "Auxiliar de Sistemas (Desarrollo de Software)",
+    title: "Ingeniero de Software y Seguridad en la Nube",
     org: "Unitam Uniformes",
     place: "Tampico, MX",
     points: [
-      "Desarrollo de tiempo completo en UNITAM NT, el ERP y punto de venta de la empresa (C#, .NET Framework 4.7.1, WinForms, DevExpress, SQL Server), usado en unas 100 sucursales.",
-      "Implementé un modelo de abandono de clientes: puntuación mensual por lotes escrita en SQL Server y visible en los reportes del ERP. Ver el caso de estudio arriba.",
-      "Construí módulos de reportes, sobre una arquitectura de cinco capas, que reemplazaron los reportes armados a mano, y escribí u optimicé procedimientos en T-SQL, con lo que corregí timeouts y errores de atribución en reportes de ventas regionales.",
-      "Integré terminales de pago de BBVA y Banamex al punto de venta (en certificación bancaria) y automaticé la generación de pedidos para un cliente mayorista clave.",
-      "Levanté requerimientos con marketing, ventas y finanzas; mi evaluación técnica descartó, por ahora, una integración TikTok Shop → Shopify → ERP.",
+      "Reportando directamente al gerente de TI y presentando avances al director general y jefes de área en una cadena de 111 sucursales (800 a 1,000 empleados), colidero la migración a Microsoft 365 (más de 800 buzones saliendo de un servidor de correo cPanel que se retirará en 2027). Como uno de cuatro Global Admins, soy responsable de las políticas de Acceso Condicional y MFA en Entra ID (en piloto), Defender for Office 365 y auditorías de acceso de socios y administradores; además investigué un ataque de password-spray desde más de 1,000 IP extranjeras confirmando cero cuentas comprometidas.",
+      "Comparé cotizaciones de Microsoft 365 entre cuatro distribuidores en tres mezclas de licencias, proyectando un ahorro anual de MXN 650K a 914K (alrededor de USD 33K a 46K) al retirar el correo en cPanel, un antivirus de terceros y licencias perpetuas de Office.",
+      "Construí pipelines de CI en GitHub Actions y despliegues con scripts a IIS en 7 repositorios internos de .NET: cada push y pull request ejecuta un script propio de detección de secretos (contraseñas de conexión SQL, llaves de Azure Storage, firmas SAS y archivos locales de configuración), verificación de sintaxis JavaScript y compilación Release; 6 repositorios activos también corren pruebas automatizadas (85 ejecuciones en main desde principios de noviembre, 83 en verde y cero credenciales expuestas en main), junto con scripts de PowerShell que escribí para publicar en IIS y verificar una ruta de salud HTTP 200.",
+      "Llevo la gobernanza, auditorías estáticas (15+ herramientas revisadas) y remediación en .NET para ~30 colaboradores no técnicos que crean herramientas internas en Claude Team en 9 a 10 áreas (el registro auditado por Finanzas de 37 apps activas reporta 1,420+ horas manuales al mes liberadas para otras tareas, unas 7 FTEs): imparto talleres sobre clasificación de datos en tres niveles y reglas de datos personales bajo la LFPDPPP, y migro prototipos a apps .NET con autenticación en servidor y esquemas aislados de SQL Server detrás de una API interna (2 apps en uso diario con 36 usuarios activos y 630+ inicios de sesión/mes; 5 en pruebas o esperando rutas de API).",
+      "Construí de principio a fin la integración con el canal de ventas de Mercado Libre en .NET 8 (terminada y en piloto sobre la aplicación de pruebas del marketplace): una API pública de webhooks en Azure verifica la identidad de la app y vendedor y reenvía notificaciones a una API interna, una cola en SQL Server y un servicio de Windows que procesa pedidos, inventario, guías de envío, facturas y cancelaciones con OAuth 2.0 (PKCE) y renovación automática de tokens.",
+      "En nuestro ERP de C# en cinco capas (.NET Framework, WinForms, DevExpress) y procedimientos almacenados T-SQL, integré terminales bancarias BBVA Verifone mediante un servicio local de Windows (validado en pruebas para cobros e impresión de vouchers) y rastreé 70 tickets faltantes en reportes de ventas hasta una edición masiva que había cambiado el vendedor en 6,313 registros de clientes.",
+      "Puse en operación un lote mensual en LightGBM para puntuación de abandono de clientes que escribe en SQL Server para una pantalla de reporte del ERP: 385K cortes de entrenamiento, PR-AUC de 0.617 contra 0.567 de una heurística de recencia, Brier score de 0.260 a 0.167, con un módulo único de variables compartido entre entrenamiento y puntuación.",
     ],
-    tags: ["C#", ".NET Framework", "DevExpress", "SQL Server", "T-SQL", "Python", "LightGBM"],
+    tags: [
+      "C#",
+      ".NET 8",
+      ".NET Framework",
+      "SQL Server",
+      "T-SQL",
+      "Microsoft 365",
+      "Entra ID",
+      "Azure",
+      "GitHub Actions",
+      "Python",
+      "LightGBM",
+    ],
   },
   {
     period: "ene – jun 2026",
     title: "Intercambio académico, Ingeniería Informática",
     org: "Universidad de Burgos",
     place: "España",
-    points: [
-      "Minería de datos en Python (clasificación, clustering, reglas de asociación), análisis de redes con NetworkX, e ingeniería inversa y refactorización de código Java con métricas formales de calidad.",
-    ],
-    tags: ["Python", "Minería de datos", "NetworkX", "Java"],
+    points: ["Intercambio universitario de un semestre en Ingeniería Informática."],
+    tags: ["Ingeniería Informática"],
   },
   {
     period: "feb – dic 2025",
-    title: "Desarrollador de Software y Consultor de TI",
+    title: "Fundador y Consultor de Seguridad TI, Infraestructura y Software",
     org: "Solbes Soluciones Inteligentes",
     place: "Tampico, MX",
     points: [
-      "Práctica independiente para 10–12 negocios locales, de principio a fin: desde los requerimientos hasta el despliegue y el soporte.",
-      "Entregué software para clientes, incluida una plataforma inmobiliaria y una app de cuestionarios para un consultorio de psicología, además de sistemas de punto de venta con inventario y reportes. Scripts de automatización redujeron la captura manual en 60%.",
-      "Instalé servidores, redes y sistemas de videovigilancia para pequeñas empresas.",
+      "Fundé y dirigí mi propia práctica de seguridad TI, infraestructura y software a la medida para 10 a 12 negocios locales, atendiendo cada proyecto de principio a fin desde el levantamiento hasta el despliegue y soporte.",
+      "Construí plataformas en contenedores de punto de venta e inventario (Python y Flask, TypeScript y Angular, PostgreSQL, Docker) con control de acceso por roles, desplegué servidores Linux y endurecí redes de clientes.",
+      "Mis scripts de automatización redujeron la captura manual de datos en 60%.",
     ],
-    tags: ["Python", "TypeScript", "Angular", "Flask", "PostgreSQL", "Docker"],
+    tags: ["Python", "Flask", "TypeScript", "Angular", "PostgreSQL", "Docker", "Linux"],
   },
   {
     period: "ene 2023 – sep 2025",
-    title: "Soporte e Infraestructura de TI (medio tiempo)",
+    title: "Administrador de Sistemas e Infraestructura (Medio tiempo)",
     org: "CIYASA S.A. de C.V.",
     place: "Tampico, MX",
     points: [
-      "Único responsable de TI en las oficinas: mantuve los servidores locales con cerca de 99% de disponibilidad y configuré conmutación por falla con doble ISP, así que si un proveedor de internet falla, el otro toma el relevo.",
-      "Administré Google Workspace y Google Cloud, y escribí herramientas en Python para monitoreo y automatización, además de utilidades internas y portales de documentación.",
+      "Fui el único responsable de TI de la empresa. Mantuve servidores Linux y locales cerca de 99% de disponibilidad, construí una red con redundancia dual-ISP, administré recursos en Google Cloud y escribí herramientas en Python para monitoreo y automatización.",
     ],
-    tags: ["Python", "Linux", "GCP", "Redes"],
+    tags: ["Linux", "GCP", "Python", "Redes"],
   },
   {
     period: "ago 2022 – may 2027",
@@ -202,7 +238,7 @@ const timeline: TimelineEntry[] = [
     org: "Universidad Autónoma de Tamaulipas",
     place: "Tampico, MX",
     points: [
-      "Promedio 9.13 / 10. Tesis en curso: consultas en lenguaje natural sobre el presupuesto público de México (destacada arriba).",
+      "Promedio 9.13 / 10.00.",
       "Plan de estudios con álgebra lineal, probabilidad y estadística, métodos numéricos, algoritmos, sistemas operativos, redes y bases de datos, e IA y sistemas embebidos en el último año.",
     ],
     tags: ["Algoritmos", "Sistemas operativos", "Bases de datos", "IA"],
@@ -210,17 +246,17 @@ const timeline: TimelineEntry[] = [
 ];
 
 const certifications: Certification[] = [
-  { name: "Azure Data Fundamentals", code: "DP-900", issuer: "Microsoft", status: "earned", date: "jul 2026", href: credentialUrls.azureData },
+  { name: "Google Cybersecurity", code: "Certificado profesional", issuer: "Google", status: "earned", date: "jul 2026", href: credentialUrls.googleCyber },
+  { name: "Microsoft Azure Data Fundamentals", code: "DP-900", issuer: "Microsoft", status: "earned", date: "jul 2026", href: credentialUrls.azureData },
   { name: "IT Specialist: Databases", issuer: "Certiport · Pearson VUE", status: "earned", date: "jul 2026", href: credentialUrls.itsDatabases },
   { name: "Generative AI Foundations", issuer: "Certiport · Pearson VUE", status: "earned", date: "jul 2026", href: credentialUrls.genAi },
-  { name: "Google Cybersecurity", code: "Certificado profesional", issuer: "Google", status: "earned", date: "jul 2026", href: credentialUrls.googleCyber },
 ];
 
 export const es: Dictionary = {
   meta: {
-    title: "Rodrigo Solbes · Ingeniería de Software e IA",
+    title: "Rodrigo Solbes · Ingeniería Full-Stack, Seguridad en la Nube y Sistemas",
     description:
-      "Desarrollador de software y estudiante de Ingeniería en Sistemas Computacionales que lleva machine learning a producción dentro de un ERP empresarial en .NET, dando el salto a la Ingeniería de Software y la IA empresarial. Text-to-SQL, recuperación de información y sistemas de datos en los que cada respuesta muestra su evidencia.",
+      "Ingeniero de software y seguridad en la nube a cargo de la seguridad en Microsoft 365 y Entra ID, aplicaciones .NET, bases de datos SQL Server, pipelines CI en GitHub Actions e integraciones de marketplace para una cadena de 111 sucursales. Ciudadano español (UE) y mexicano.",
     ogLocale: "es_MX",
   },
   site: { name: "Rodrigo Solbes", location: "Tampico, México" },
@@ -237,20 +273,23 @@ export const es: Dictionary = {
     copied: "Copiado al portapapeles",
     now: "actual",
     target: "meta",
+    cvLabel: "CV",
+    cvAria: "Descargar CV (PDF)",
   },
   nav,
   hero: {
     nowBadge: "Ahora",
-    nowText: "Tesis: preguntas en español → SQL sobre el presupuesto público",
-    tagline: "Ingeniería de software y sistemas de IA *que puedes verificar.*",
+    nowText: "Coliderando la migración a Microsoft 365 y Entra ID para más de 800 buzones",
+    tagline: "Ingeniería de software y sistemas *que puedes verificar.*",
     intro:
-      "Estudiante de Ingeniería en Sistemas Computacionales y Auxiliar de Sistemas en Tampico, México, con tres años de experiencia en software, datos e infraestructura de TI. Llevo machine learning a producción dentro de un ERP empresarial en .NET y estoy dando el salto a la ingeniería de software y la IA empresarial, construyendo sistemas en los que cada respuesta muestra su evidencia.",
+      "Soy ingeniero de software y seguridad en la nube en Tampico, México. Construyo y opero los sistemas de los que depende una cadena de 111 sucursales: su tenant de Microsoft 365 y Entra ID, su ERP en .NET, sus bases de datos SQL Server y las integraciones entre ellos. Llevo cada sistema desde el análisis inicial hasta producción, y prefiero el trabajo cuyo resultado se puede comprobar.",
     ctaPrimary: "Ver casos de estudio",
+    ctaResume: "CV (PDF)",
     ctaContact: "Contacto",
     facts: [
-      { label: "Enfoque", value: "ML aplicado · Text-to-SQL" },
+      { label: "Enfoque", value: "Full-stack · Seguridad en la nube · CI/CD" },
       { label: "Ubicación", value: "Tampico, MX · ES / EN" },
-      { label: "Puedo trabajar en", value: "México · UE (ciudadano español)" },
+      { label: "Puedo trabajar en", value: "UE (ciudadano español) · México" },
       { label: "Carrera", value: "Ing. en Sistemas · UAT ’27" },
     ],
   },
@@ -266,45 +305,45 @@ export const es: Dictionary = {
   },
   abstract: {
     label: "Resumen",
-    leadStrong: "Trabajo donde se cruzan los datos empresariales y los modelos de lenguaje.",
+    leadStrong: "Construyo y aseguro sistemas donde cada resultado se puede comprobar.",
     leadRest:
-      "En mi trabajo opero un modelo calibrado de abandono de clientes dentro de un ERP en .NET que atiende a unas 100 sucursales. En investigación, construyo un sistema que responde preguntas en español sobre el presupuesto federal de México, eligiendo entre SQL generado y normatividad recuperada, y absteniéndose cuando no hay evidencia suficiente. Lo que une ambas cosas: sistemas reproducibles, con mínimo privilegio y honestos respecto de lo que saben.",
+      "En mi trabajo colidero una migración a Microsoft 365 y Entra ID para más de 800 buzones, opero verificaciones CI en GitHub Actions en repositorios internos de .NET, remedio herramientas creadas por personal detrás de APIs autenticadas y esquemas aislados en SQL Server, y mantengo un ERP de 111 sucursales. Ya sea endureciendo identidad en la nube, operando una cola de webhooks o restringiendo un rol de base de datos, construyo con mínimo privilegio y prueba clara de lo que corrió. Disponible a tiempo completo. Soy ciudadano español (UE) y mexicano con DNI español vigente, por lo que puedo trabajar en cualquier país de la UE sin patrocinio de visa. Abierto a trabajo remoto o reubicación.",
     keywordsLabel: "Palabras clave",
     keywords: [
-      "text-to-SQL",
-      "generación aumentada por recuperación",
-      "modelado de abandono",
-      "calibración de probabilidades",
-      "modelado dimensional",
+      ".NET full-stack",
+      "Microsoft 365 y Entra ID",
+      "pipelines CI/CD",
       "mínimo privilegio",
-      ".NET empresarial",
+      "SQL Server y PostgreSQL",
+      "seguridad de aplicaciones",
+      "TypeScript y Next.js",
     ],
     principles: [
       {
         title: "Evidencia antes que afirmaciones",
-        body: "Cada respuesta lleva su prueba: el SQL que se ejecutó o el fragmento que cita. Cuando los datos no sustentan una respuesta, la salida correcta es abstenerse.",
+        body: "Cada despliegue, conciliación y consulta lleva su prueba: una verificación HTTP 200 de salud, totales conciliados al peso o el SQL exacto ejecutado. Cuando los datos no sustentan un resultado, el sistema muestra ese vacío.",
       },
       {
         title: "Reproducible por defecto",
-        body: "Fuentes registradas con URL, fecha y hash. Prompts versionados como código. Tres corridas por configuración, reportadas con media y dispersión.",
+        body: "Las compilaciones, revisiones de secretos y pruebas corren en cada push y pull request. Las cargas de datos corren en una sola transacción con hashes registrados, y los procesos por lotes comparten un mismo módulo en pruebas y producción.",
       },
       {
         title: "Defensa en profundidad",
-        body: "La base de datos no confía en el validador, y el validador no confía en el modelo. Cada capa se define por lo que puede detener y lo que no.",
+        body: "Las apps web nunca consultan tablas directamente, el rol de base de datos no confía en el validador y los scripts de CI atrapan credenciales antes de liberar. Cada frontera se prueba por lo que realmente bloquea.",
       },
     ],
   },
   work: {
     label: "Trabajo seleccionado",
-    title: "Casos de estudio en sistemas de datos, IA aplicada e ingeniería full-stack.",
-    lead: "El problema, la arquitectura y el paso a producción de cada caso, con las cifras reales que los respaldan.",
+    title: "Casos de estudio en ingeniería full-stack, seguridad en la nube y sistemas de datos.",
+    lead: "Para cada uno: el problema operativo, la arquitectura, cómo opera y las cifras que lo respaldan.",
   },
-  thesis: {
+  budget: {
     featured: "Destacado",
-    context: "Tesis de licenciatura · Facultad de Ingeniería Tampico, UAT",
-    period: "2026 – 2027",
-    name: "presupuesto-nlq-mx",
-    headline: "Hazle una pregunta en español al presupuesto federal de México y ve el SQL que la respondió.",
+    context: "Proyecto independiente · Seguridad en bases de datos y validación SQL",
+    period: "2026",
+    name: "Motor de Consulta Presupuestaria · presupuesto-nlq-mx",
+    headline: "Consulta 1.28M de filas del presupuesto federal de México en español detrás de un rol de PostgreSQL de mínimo privilegio y barreras SQL verificables.",
     viewRepo: "Ver repositorio",
     labels: { problem: "Problema", approach: "Enfoque", architecture: "Arquitectura", notes: "Notas de ingeniería" },
     problem:
@@ -353,7 +392,7 @@ export const es: Dictionary = {
       title: "La base de datos no confía en el validador.",
       body: [
         "El sistema ejecuta SQL escrito por un modelo de lenguaje, así que la seguridad no puede depender de que el validador acierte. El rol de consulta solo puede leer vistas: la capa semántica y un esquema crudo de paso directo, que es la condición de control del experimento. En PostgreSQL, una vista se ejecuta con los privilegios de su dueño, así que las vistas son la única puerta de entrada y las tablas base quedan fuera de alcance.",
-        "Los ajustes de sesión se tratan como *salvaguardas*, no como *barreras*: la propia sesión puede cambiarlos con SET. Por eso el orquestador debe imponer su propio tiempo límite y rechazar SET y set_config(), un paso de validación que aún está planeado.",
+        "Los ajustes de sesión se tratan como *salvaguardas*, no como *barreras*: la propia sesión puede cambiarlos con SET. Por eso el orquestador debe imponer su propio tiempo límite y usar sqlglot para rechazar SET y set_config(), un paso de validación actualmente en curso.",
       ],
       listing: `-- La capa semántica es la única puerta de entrada.
 REVOKE ALL ON ALL TABLES IN SCHEMA presupuesto FROM consulta_nlq;
@@ -399,7 +438,7 @@ ALTER ROLE consulta_nlq CONNECTION LIMIT 5;`,
       behaviors: ["Responder", "Ambigua", "Abstenerse"],
       behaviorNote:
         "Las solicitudes ciudadanas reales tienden a ser no respondibles: el 78% de los tres primeros lotes pedía datos que el almacén no contiene. Por eso se generan preguntas respondibles adicionales.",
-      rqLabel: "Preguntas de investigación",
+      rqLabel: "Preguntas de evaluación",
       researchQuestions: [
         "¿Con qué exactitud puede un LLM generar SQL a partir de preguntas en español sobre datos presupuestarios públicos?",
         "¿Qué tipos de contexto (documentación de clasificaciones, ejemplos recuperados) mejoran esa exactitud?",
@@ -410,19 +449,19 @@ ALTER ROLE consulta_nlq CONNECTION LIMIT 5;`,
     },
   },
   financeCoach: {
-    featured: "Destacado · Agente de IA",
+    featured: "Destacado · Full-stack",
     context: "Proyecto personal",
     period: "oct 2026",
     status: "En línea",
-    name: "finance-coach",
+    name: "AI Money Coach · finance-coach",
     headline:
-      "Un coach financiero con IA que organiza cada pago por día de nómina y deja la aritmética en manos de código con pruebas.",
+      "Un planificador de pagos full-stack que organiza cada pago alrededor de las nóminas semanales y ejecuta toda la aritmética en un motor determinista con pruebas.",
     viewRepo: "Ver repositorio",
     labels: {
       app: "La app",
       problem: "Problema",
       approach: "Enfoque",
-      agent: "Cómo funciona el agente",
+      agent: "Cómo funciona el sistema",
       decisions: "Decisiones de ingeniería",
     },
     screens: [
@@ -438,13 +477,13 @@ ALTER ROLE consulta_nlq CONNECTION LIMIT 5;`,
     phoneAlt: "El panel en un teléfono, instalado como app",
     screensNote: "Las capturas usan datos ficticios.",
     problem:
-      "Las apps de los bancos muestran saldos, pero no dicen si el sueldo del mes alcanza para los pagos del mes. Con nómina semanal, varias tarjetas, meses sin intereses (MSI) y préstamos pequeños, la pregunta real es de tiempos: qué vence antes del próximo pago y qué parte de cada saldo de tarjeta hay que liquidar completa para no pagar intereses.",
+      "Las apps de los bancos muestran saldos, pero no dicen si los pagos próximos caben dentro de los ciclos de nómina semanal. Con varias tarjetas, meses sin intereses (MSI) y préstamos pequeños, la pregunta real es de tiempos: qué vence antes del próximo pago y qué parte de cada saldo hay que liquidar completa para no pagar intereses.",
     approach:
-      "Un coach conversacional basado en Claude que consulta las cuentas, planes y movimientos reales del usuario mediante herramientas y puede actuar sobre ellos; cada número que menciona sale de un motor determinista. Los estados de cuenta y comprobantes llegan como PDF, capturas de pantalla o archivos CSV y se convierten en movimientos revisados.",
+      "Construí una aplicación full-stack en Next.js 16 y TypeScript donde toda la aritmética de dinero corre en un motor de cálculo determinista en código, nunca en el LLM. El asistente llama 20 herramientas tipadas y validadas con Zod para consultar y actualizar cuentas, planes y movimientos, y procesa estados de cuenta en PDF, archivos CSV y capturas de pantalla en filas que el usuario revisa antes de guardar. Cada push al repositorio en GitHub se despliega automáticamente a Vercel.",
     metrics: [
-      { value: 20, suffix: "", label: "herramientas del agente para consultar, calcular y actuar" },
-      { value: 79, suffix: "", label: "pruebas automatizadas del motor y las herramientas" },
-      { value: 3, suffix: "", label: "formatos de entrada: PDF, captura, CSV" },
+      { value: 79, suffix: "", label: "pruebas Vitest en motor, pagos, fechas, formularios, herramientas y bloqueo de acceso" },
+      { value: 20, suffix: "", label: "herramientas tipadas para consultar, calcular y actualizar registros" },
+      { value: 3, suffix: "", label: "formatos de entrada: PDF, CSV, captura" },
       { value: 2, suffix: "", label: "idiomas de respuesta: español e inglés" },
     ],
     agent: {
@@ -492,7 +531,7 @@ ALTER ROLE consulta_nlq CONNECTION LIMIT 5;`,
     decisions: [
       {
         title: "Los cálculos en código, no en el modelo",
-        body: "El modelo nunca hace aritmética. Funciones puras con pruebas calculan calendarios, fechas límite y saldos; el coach lee sus resultados o usa una herramienta de cálculo.",
+        body: "El LLM nunca hace aritmética. Un motor determinista cubierto por 79 pruebas de Vitest (en lógica del motor, pagos, fechas, validaciones de formularios, herramientas y bloqueo de inicio de sesión) calcula cada calendario, fecha límite y saldo.",
       },
       {
         title: "Herramientas que actúan, con salvaguardas",
@@ -503,8 +542,8 @@ ALTER ROLE consulta_nlq CONNECTION LIMIT 5;`,
         body: "Los estados de cuenta y comprobantes se leen con salida estructurada validada por esquema. Las capturas que se traslapan se deduplican en una sola solicitud y cada movimiento se revisa antes de guardarse.",
       },
       {
-        title: "Historial que solo crece, pensado para el caché",
-        body: "Cada conversación conserva un prompt de sistema fijo y un registro de mensajes que solo crece: el caché de prompts se mantiene entre turnos y el historial nunca se edita.",
+        title: "Despliegues automáticos en Vercel e historial estable para caché",
+        body: "Cada push al repositorio en GitHub se despliega automáticamente en Vercel. Las conversaciones mantienen un prompt de sistema fijo y un historial de mensajes de solo agregado para conservar el caché entre turnos.",
       },
     ],
   },
@@ -537,8 +576,8 @@ ALTER ROLE consulta_nlq CONNECTION LIMIT 5;`,
   ],
   experience: {
     label: "Experiencia y credenciales",
-    title: "Tres años: del cuarto de servidores al ML en producción.",
-    lead: "Infraestructura de TI, consultoría independiente y .NET empresarial; hoy llevo machine learning a producción dentro de un ERP que atiende a unas 100 sucursales.",
+    title: "Tres años a cargo de software, seguridad e infraestructura de principio a fin.",
+    lead: "De servidores Linux y mi propia consultoría de seguridad y software a Microsoft 365, pipelines CI en GitHub Actions y sistemas .NET en 111 sucursales.",
     labels: {
       timeline: "Trayectoria",
       recognition: "Reconocimientos",
@@ -552,26 +591,45 @@ ALTER ROLE consulta_nlq CONNECTION LIMIT 5;`,
     },
     timeline,
     awards: [
-      { place: "1.er lugar · equipo", event: "CTF MetaRed Mexico National Championship", year: "2025" },
-      { place: "1.er lugar · equipo", event: "ANIEI CTF en ANUIES-TIC", year: "2025" },
+      { place: "1.er lugar · equipo", event: "MetaRed Mexico National Cybersecurity CTF Championship", year: "2025" },
+      { place: "1.er lugar · equipo", event: "ANIEI Cybersecurity CTF at ANUIES-TIC", year: "2025" },
     ],
     certifications,
     capabilities: [
-      { area: "ML y datos", items: ["LightGBM", "PyTorch", "scikit-learn", "pandas", "Calibración", "Text-to-SQL", "RAG"] },
-      { area: "Lenguajes", items: ["Python", "C#", "SQL", "TypeScript", "C", "Java"] },
-      { area: "Bases de datos", items: ["SQL Server · T-SQL", "PostgreSQL", "MySQL", "Firebase", "Modelado dimensional"] },
-      { area: ".NET empresarial", items: [".NET Framework", "WinForms", "DevExpress", "Arquitectura en capas", "Reportes"] },
-      { area: "Web y APIs", items: ["Angular", "Flask", "REST", "Supabase", "Docker"] },
-      { area: "Infraestructura y seguridad", items: ["Linux", "GCP", "Redes", "Mínimo privilegio", "CTF"] },
+      {
+        area: "Nube, seguridad y DevOps",
+        items: [
+          "CI/CD (GitHub Actions, Vercel)",
+          "Microsoft Azure (App Service, Storage)",
+          "Microsoft 365 y Entra ID (Global Admin, Acceso Condicional, Defender for Office 365)",
+          "Exchange Online",
+          "GCP",
+          "Docker",
+          "Linux",
+          "Git",
+        ],
+      },
+      {
+        area: "Lenguajes",
+        items: ["Python", "TypeScript", "JavaScript", "C#", "SQL (T-SQL, PostgreSQL)", "PowerShell", "Bash", "C", "Java"],
+      },
+      {
+        area: "Backend, web y datos",
+        items: [".NET", "APIs REST", "Webhooks", "Next.js", "Angular", "Flask", "SQL Server", "PostgreSQL", "LightGBM", "sqlglot"],
+      },
+      {
+        area: "Idiomas",
+        items: ["Español (nativo)", "Inglés (profesional completo)"],
+      },
     ],
   },
   contact: {
     label: "Contacto",
     title: "Construyamos sistemas que la gente pueda *comprobar*.",
-    body: "Abierto a puestos de ingeniería de software e IA empresarial, prácticas y colaboraciones de investigación, en remoto o de forma presencial. Como ciudadano español, puedo trabajar en cualquier país de la UE sin patrocinio de visa. Respondo en español o inglés.",
+    body: "Disponible a tiempo completo. Soy ciudadano español (UE) y mexicano con DNI español vigente, por lo que puedo trabajar en cualquier país de la UE sin patrocinio de visa. Abierto a trabajo remoto o reubicación en puestos de ingeniería full-stack, seguridad en la nube y sistemas. Respondo en español o inglés.",
     email: "Escríbeme",
     resume: "CV (PDF)",
-    resumeHref: "/Rodrigo-Solbes-CV-ES.pdf",
+    resumeHref: null,
   },
   footer: {
     colophon: "Tipografías Geist, Geist Mono y Newsreader. Hecho con Next.js, Tailwind CSS y Motion.",

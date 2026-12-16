@@ -41,6 +41,7 @@ type ButtonProps = {
   variant?: "primary" | "secondary" | "ghost";
   external?: boolean;
   icon?: "arrow" | "external" | "none";
+  opensNewTabLabel?: string;
   className?: string;
 };
 
@@ -50,6 +51,7 @@ export function ButtonLink({
   variant = "primary",
   external = false,
   icon = "arrow",
+  opensNewTabLabel = "opens in a new tab",
   className,
 }: ButtonProps) {
   const Icon = icon === "external" ? ArrowUpRight : icon === "arrow" ? ArrowRight : null;
@@ -67,6 +69,7 @@ export function ButtonLink({
       )}
     >
       {children}
+      {external ? <span className="sr-only">({opensNewTabLabel})</span> : null}
       {Icon ? (
         <Icon
           className={cn(

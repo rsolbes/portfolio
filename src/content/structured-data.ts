@@ -13,6 +13,7 @@ export function personJsonLd(t: Dictionary, lang: Locale) {
     "@context": "https://schema.org",
     "@type": "Person",
     name: t.site.name,
+    image: `${links.github}.png`,
     url: `${siteUrl}${localePath(lang)}`,
     description: t.meta.description,
     email: `mailto:${links.email}`,
@@ -36,7 +37,9 @@ export function personJsonLd(t: Dictionary, lang: Locale) {
       { "@type": "Country", name: "Mexico" },
     ],
     knowsLanguage: ["en", "es"],
-    knowsAbout: t.experience.capabilities.flatMap((c) => c.items),
+    knowsAbout: t.experience.capabilities
+      .filter((c) => c.area !== "Spoken languages" && c.area !== "Idiomas")
+      .flatMap((c) => c.items),
     hasCredential: t.experience.certifications.map((c) => ({
       "@type": "EducationalOccupationalCredential",
       name: c.name,

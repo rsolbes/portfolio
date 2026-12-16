@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Dictionary } from "@/content";
-import { evalCounts, links, securityCheckResults, sourceFormats, thesisStack } from "@/content/shared";
+import { evalCounts, links, securityCheckResults, sourceFormats, budgetStack } from "@/content/shared";
 import { cn } from "@/lib/cn";
 import { rich } from "@/lib/rich";
 import { ShareBar } from "../ui/bar";
@@ -65,7 +65,7 @@ function highlightSql(line: string, key: number) {
 }
 
 function DataIntegrity({ t }: { t: Dictionary }) {
-  const c = t.thesis.integrity;
+  const c = t.budget.integrity;
   return (
     <div className="mt-8 grid gap-10 lg:grid-cols-5">
       <Prose title={c.title} body={c.body} />
@@ -99,7 +99,7 @@ function DataIntegrity({ t }: { t: Dictionary }) {
 }
 
 function LeastPrivilege({ t }: { t: Dictionary }) {
-  const c = t.thesis.privilege;
+  const c = t.budget.privilege;
   return (
     <div className="mt-8 grid gap-10 lg:grid-cols-5">
       <Prose title={c.title} body={c.body} />
@@ -143,7 +143,7 @@ function LeastPrivilege({ t }: { t: Dictionary }) {
 }
 
 function Evaluation({ t }: { t: Dictionary }) {
-  const c = t.thesis.evaluation;
+  const c = t.budget.evaluation;
   return (
     <div className="mt-8 grid gap-10 lg:grid-cols-5">
       <Prose title={c.title} body={c.body} />
@@ -210,7 +210,7 @@ function Evaluation({ t }: { t: Dictionary }) {
 }
 
 export function FeaturedCaseStudy({ t }: { t: Dictionary }) {
-  const th = t.thesis;
+  const th = t.budget;
   return (
     <Reveal className="mt-10">
       <article className="overflow-hidden rounded-3xl border border-line bg-surface/40">
@@ -241,7 +241,7 @@ export function FeaturedCaseStudy({ t }: { t: Dictionary }) {
             </div>
             <div className="flex flex-col gap-4 lg:col-span-4 lg:items-end">
               <a
-                href={links.thesisRepo}
+                href={links.budgetRepo}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="lift-sm group inline-flex w-fit items-center gap-2 rounded-full border border-line-strong bg-elevated px-4 py-2 text-sm font-medium text-fg"
@@ -249,9 +249,10 @@ export function FeaturedCaseStudy({ t }: { t: Dictionary }) {
                 <GitHub className="size-4" />
                 {th.viewRepo}
                 <ArrowUpRight className="size-4 transition-transform duration-500 ease-soft group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span className="sr-only">({t.ui.opensNewTab})</span>
               </a>
               <div className="flex flex-wrap gap-1.5 lg:justify-end">
-                {thesisStack.map((s) => (
+                {budgetStack.map((s) => (
                   <Tag key={s}>{s}</Tag>
                 ))}
               </div>
@@ -285,7 +286,7 @@ export function FeaturedCaseStudy({ t }: { t: Dictionary }) {
             >
               <dt className="mt-2 text-xs leading-snug text-muted">{m.label}</dt>
               <dd className="text-3xl font-semibold tracking-[-0.03em] text-fg sm:text-4xl">
-                <CountUp value={m.value} suffix={m.suffix} />
+                <CountUp value={m.value} suffix={m.suffix} locale={t.meta.ogLocale.replace("_", "-")} />
               </dd>
             </RevealItem>
           ))}

@@ -30,7 +30,7 @@ export function Abstract({ t }: { t: Dictionary }) {
 
           <Reveal delay={0.1}>
             <p className="mt-8 font-mono text-xs leading-relaxed text-subtle">
-              <span className="text-fg-soft">{a.keywordsLabel}</span> —{" "}
+              <span className="text-fg-soft">{a.keywordsLabel}:</span>{" "}
               {a.keywords.map((k, i) => (
                 <span key={k}>
                   {k}
